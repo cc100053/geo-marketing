@@ -118,5 +118,29 @@
       "destination": "/guides/ja/long-price-history-review.html",
       "permanent": true
     }
+  ],
+  "headers": [
+    {
+      "source": "/md/(.*)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "text/markdown; charset=utf-8"
+        },
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    },
+    {
+      "source": "/((?!md/|assets/).*)",
+      "headers": [
+        {
+          "key": "Vary",
+          "value": "Accept"
+        }
+      ]
+    }
   ]
 }

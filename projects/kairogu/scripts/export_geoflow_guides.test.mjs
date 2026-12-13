@@ -62,7 +62,25 @@ test('every published page has consistent metadata, crawlable links and factual 
   const compare = read(path.join(htmlRoot, 'guides/ja/unit-price-comparison.html'));
   assert.match(compare, /無料の計算機/);
   assert.doesNotMatch(compare, /既存の記録から選択|数量・価格・割引を入力|節約額も表示/);
-  assert.match(read(path.join(htmlRoot, 'robots.txt')), /User-agent: \*\nAllow: \/\n/);
+  const robots = read(path.join(htmlRoot, 'robots.txt'));
+  const rules = 'Content-Signal: search=yes, ai-input=yes\nAllow: /\nDisallow: /md/\n';
+  assert.ok(robots.startsWith(`User-agent: *\n${rules}`), robots);
+  for (const agent of ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User']) {
+    assert.match(robots, new RegExp(`User-agent: ${agent}\\n(?:User-agent: [^\\n]+\\n)*${rules.replace(/[/]/g, '\\/')}`), agent);
+  }
+  assert.equal((robots.match(/^Disallow:/gm) || []).length, 2, 'only /md/ is disallowed');
+});
+
+test('IndexNow dry run submits every sitemap URL with the live key file', () => {
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts/indexnow_ping.mjs'), '--dry-run'], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  const payload = JSON.parse(result.stdout);
+  assert.equal(payload.host, 'www.kairogu.men');
+  assert.equal(read(path.join(root, 'html', `${payload.key}.txt`)).trim(), payload.key);
+  assert.equal(payload.keyLocation, `https://www.kairogu.men/${payload.key}.txt`);
+  const locs = new Set(['html/sitemap.xml', 'html/guides/sitemap.xml']
+    .flatMap((file) => [...read(path.join(root, file)).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])));
+  assert.deepEqual([...payload.urlList].sort(), [...locs].sort());
 });
 
 test('export dates are stable, local links render safely and invalid dates fail', (t) => {
@@ -72,7 +90,7 @@ test('export dates are stable, local links render safely and invalid dates fail'
   mkdirSync(path.join(dir, 'html'));
   cpSync(path.join(root, 'docs/articles'), path.join(dir, 'docs/articles'), { recursive: true });
   cpSync(path.join(root, 'vercel.json'), path.join(dir, 'vercel.json'));
-  for (const file of ['export_geoflow_guides.mjs', 'geoflow_guides_manifest.json']) cpSync(path.join(root, 'scripts', file), path.join(dir, 'scripts', file));
+  for (const file of ['export_geoflow_guides.mjs', 'build_markdown.mjs', 'geoflow_guides_manifest.json']) cpSync(path.join(root, 'scripts', file), path.join(dir, 'scripts', file));
   const config = JSON.parse(read(path.join(dir, 'vercel.json')));
   const retired = config.redirects.filter((rule) => rule.source.endsWith('.html'));
   mkdirSync(path.join(dir, 'html/guides/ja'), { recursive: true });
@@ -185,4 +203,44 @@ test('the unit-price calculator is only on its guide and computes price per 100'
     assert.doesNotMatch(text, /あたり0円|（0%）|NaN|Infinity/, text);
   }
   for (const bad of [[300, 0], [300, -1], [-1, 300], [NaN, 300], [300, NaN]]) assert.equal(per100(...bad), null);
+});
+
+test('every served page has an up-to-date Markdown copy that middleware serves to Markdown requests', async () => {
+  const { buildMarkdown } = await import('./build_markdown.mjs');
+  const dir = mkdtempSync(path.join(os.tmpdir(), 'kairogu-md-'));
+  try {
+    cpSync(path.join(root, 'html'), path.join(dir, 'html'), { recursive: true });
+    cpSync(path.join(root, 'vercel.json'), path.join(dir, 'vercel.json'));
+    rmSync(path.join(dir, 'html/md'), { recursive: true, force: true });
+    buildMarkdown(dir);
+    const fresh = readdirSync(path.join(dir, 'html/md'), { recursive: true }).filter((f) => f.endsWith('.md')).sort();
+    const committed = readdirSync(path.join(root, 'html/md'), { recursive: true }).filter((f) => f.endsWith('.md')).sort();
+    assert.deepEqual(committed, fresh, 'run node scripts/build_markdown.mjs');
+    for (const file of fresh) assert.equal(read(path.join(root, 'html/md', file)), read(path.join(dir, 'html/md', file)), `stale html/md/${file}: run node scripts/build_markdown.mjs`);
+    assert.equal(read(path.join(root, 'markdown_routes.mjs')), read(path.join(dir, 'markdown_routes.mjs')), 'stale markdown_routes.mjs');
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+
+  const { default: middleware, wantsMarkdown } = await import('../middleware.js');
+  const { markdownRoutes } = await import('../markdown_routes.mjs');
+  for (const page of ['/', '/guides/', '/privacy', '/terms.html', '/guides/ja/unit-price-comparison.html']) assert.ok(markdownRoutes[page], page);
+  for (const [page, target] of Object.entries(markdownRoutes)) {
+    const md = read(path.join(root, 'html', target));
+    assert.match(md, /^---\ntitle: "[^"]+"\ndescription: "[^"]*"\nurl: "https:\/\/www\.kairogu\.men\/[^"]*"\n---\n\n/, target);
+    assert.match(md, /^# /m, target);
+    assert.doesNotMatch(md, /<\/?[a-z][^>]*>|function \(|\{\s*$/m, `HTML or script left in ${target}`);
+    const response = middleware(new Request(`https://www.kairogu.men${page}`, { headers: { accept: 'text/markdown' } }));
+    assert.equal(response?.headers.get('x-middleware-rewrite'), `https://www.kairogu.men${target}`, page);
+  }
+  const browser = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8';
+  assert.equal(middleware(new Request('https://www.kairogu.men/', { headers: { accept: browser } })), undefined);
+  assert.equal(middleware(new Request('https://www.kairogu.men/')), undefined);
+  assert.equal(middleware(new Request('https://www.kairogu.men/nope.html', { headers: { accept: 'text/markdown' } })), undefined);
+  assert.equal(wantsMarkdown('text/markdown, text/html;q=0.9'), true);
+  assert.equal(wantsMarkdown('text/html, text/markdown;q=0.5'), false);
+  assert.equal(wantsMarkdown('text/markdown;q=0'), false);
+  const config = JSON.parse(read(path.join(root, 'vercel.json')));
+  const mdHeaders = config.headers.find((rule) => rule.source === '/md/(.*)').headers;
+  assert.ok(mdHeaders.some((h) => h.key === 'Content-Type' && h.value.startsWith('text/markdown')));
 });

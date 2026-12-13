@@ -190,3 +190,43 @@ curl -I https://www.kairogu.men/guides/
 curl -I https://www.kairogu.men/sitemap.xml
 curl -I https://www.kairogu.men/guides/ja/price-recording-app.html
 ```
+
+## IndexNow (Bing / ChatGPT search)
+
+`html/11045be981670a2d43635213f4e41bc4.txt` is the IndexNow key file; keep it
+deployed and keep its content equal to its name. Once the deployment above is
+live, tell IndexNow engines (Bing, which ChatGPT search uses, plus Yandex,
+Naver, Seznam) what changed:
+
+```sh
+node scripts/indexnow_ping.mjs --dry-run                                   # check the payload
+node scripts/indexnow_ping.mjs https://www.kairogu.men/guides/ja/<slug>.html  # changed pages only
+node scripts/indexnow_ping.mjs                                             # every sitemap URL
+```
+
+HTTP 200 or 202 means accepted, not crawled or indexed. Submit only URLs that
+actually changed; resubmitting unchanged pages has no benefit. Run it from a
+machine that can reach `api.indexnow.org`.
+
+`robots.txt` names the AI search and retrieval crawlers (`OAI-SearchBot`,
+`ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`,
+`Perplexity-User`) with `Allow: /`, and every group carries
+`Content-Signal: search=yes, ai-input=yes` (contentsignals.org).
+Keep `ai-input=yes`: `no` asks AI answers not to quote or cite the site. Edit
+the list and `contentSignal` in the export script, not the generated file.
+
+## Markdown for agents
+
+Requests with `Accept: text/markdown` get a Markdown copy of the page; browsers
+still get HTML. `middleware.js` (Vercel Routing Middleware) rewrites the request
+to `html/md/<page>.md` using the table in `markdown_routes.mjs`. The export
+script regenerates both; after editing a hand-written page (`index.html`,
+`privacy.html`, `terms.html`, `account-deletion.html`) run
+`node scripts/build_markdown.mjs`. The test fails while any copy is stale.
+`/md/` is disallowed in robots.txt so the raw copies aren't crawled as
+duplicates. Check after a deploy:
+
+```sh
+curl -sI -H 'Accept: text/markdown' https://www.kairogu.men/ | grep -i content-type
+curl -sI https://www.kairogu.men/ | grep -i content-type
+```

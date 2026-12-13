@@ -211,7 +211,7 @@ machine that can reach `api.indexnow.org`.
 `robots.txt` names the AI search and retrieval crawlers (`OAI-SearchBot`,
 `ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`,
 `Perplexity-User`) with `Allow: /`, and every group carries
-`Content-Signal: search=yes, ai-input=yes, ai-train=yes` (contentsignals.org).
+`Content-Signal: search=yes, ai-input=yes` (contentsignals.org).
 Keep `ai-input=yes`: `no` asks AI answers not to quote or cite the site. Edit
 the list and `contentSignal` in the export script, not the generated file.
 

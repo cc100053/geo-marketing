@@ -63,7 +63,7 @@ test('every published page has consistent metadata, crawlable links and factual 
   assert.match(compare, /無料の計算機/);
   assert.doesNotMatch(compare, /既存の記録から選択|数量・価格・割引を入力|節約額も表示/);
   const robots = read(path.join(htmlRoot, 'robots.txt'));
-  const rules = 'Content-Signal: search=yes, ai-input=yes, ai-train=yes\nAllow: /\nDisallow: /md/\n';
+  const rules = 'Content-Signal: search=yes, ai-input=yes\nAllow: /\nDisallow: /md/\n';
   assert.ok(robots.startsWith(`User-agent: *\n${rules}`), robots);
   for (const agent of ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User']) {
     assert.match(robots, new RegExp(`User-agent: ${agent}\\n(?:User-agent: [^\\n]+\\n)*${rules.replace(/[/]/g, '\\/')}`), agent);

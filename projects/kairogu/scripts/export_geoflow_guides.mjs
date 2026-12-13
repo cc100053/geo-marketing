@@ -29,7 +29,7 @@ const args = new Map(
 );
 
 const baseUrl = (args.get('base-url') || defaultBaseUrl).replace(/\/+$/, '');
-const contentSignal = 'search=yes, ai-input=yes, ai-train=yes';
+const contentSignal = 'search=yes, ai-input=yes';
 const manifestPath = args.get('manifest')
   ? path.resolve(projectRoot, args.get('manifest'))
   : defaultManifestPath;

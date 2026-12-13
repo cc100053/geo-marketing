@@ -190,3 +190,25 @@ curl -I https://www.kairogu.men/guides/
 curl -I https://www.kairogu.men/sitemap.xml
 curl -I https://www.kairogu.men/guides/ja/price-recording-app.html
 ```
+
+## IndexNow (Bing / ChatGPT search)
+
+`html/11045be981670a2d43635213f4e41bc4.txt` is the IndexNow key file; keep it
+deployed and keep its content equal to its name. Once the deployment above is
+live, tell IndexNow engines (Bing, which ChatGPT search uses, plus Yandex,
+Naver, Seznam) what changed:
+
+```sh
+node scripts/indexnow_ping.mjs --dry-run                                   # check the payload
+node scripts/indexnow_ping.mjs https://www.kairogu.men/guides/ja/<slug>.html  # changed pages only
+node scripts/indexnow_ping.mjs                                             # every sitemap URL
+```
+
+HTTP 200 or 202 means accepted, not crawled or indexed. Submit only URLs that
+actually changed; resubmitting unchanged pages has no benefit. Run it from a
+machine that can reach `api.indexnow.org`.
+
+`robots.txt` names the AI search and retrieval crawlers (`OAI-SearchBot`,
+`ChatGPT-User`, `Claude-SearchBot`, `Claude-User`, `PerplexityBot`,
+`Perplexity-User`) with `Allow: /`. Edit the list in `renderRobots()` in the
+export script, not the generated file.

@@ -62,7 +62,24 @@ test('every published page has consistent metadata, crawlable links and factual 
   const compare = read(path.join(htmlRoot, 'guides/ja/unit-price-comparison.html'));
   assert.match(compare, /無料の計算機/);
   assert.doesNotMatch(compare, /既存の記録から選択|数量・価格・割引を入力|節約額も表示/);
-  assert.match(read(path.join(htmlRoot, 'robots.txt')), /User-agent: \*\nAllow: \/\n/);
+  const robots = read(path.join(htmlRoot, 'robots.txt'));
+  assert.match(robots, /User-agent: \*\nAllow: \/\n/);
+  for (const agent of ['OAI-SearchBot', 'ChatGPT-User', 'Claude-SearchBot', 'Claude-User', 'PerplexityBot', 'Perplexity-User']) {
+    assert.match(robots, new RegExp(`User-agent: ${agent}\\n(?:User-agent: [^\\n]+\\n)*Allow: /\\n`), agent);
+  }
+  assert.doesNotMatch(robots, /Disallow/);
+});
+
+test('IndexNow dry run submits every sitemap URL with the live key file', () => {
+  const result = spawnSync(process.execPath, [path.join(root, 'scripts/indexnow_ping.mjs'), '--dry-run'], { encoding: 'utf8' });
+  assert.equal(result.status, 0, result.stderr);
+  const payload = JSON.parse(result.stdout);
+  assert.equal(payload.host, 'www.kairogu.men');
+  assert.equal(read(path.join(root, 'html', `${payload.key}.txt`)).trim(), payload.key);
+  assert.equal(payload.keyLocation, `https://www.kairogu.men/${payload.key}.txt`);
+  const locs = new Set(['html/sitemap.xml', 'html/guides/sitemap.xml']
+    .flatMap((file) => [...read(path.join(root, file)).matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1])));
+  assert.deepEqual([...payload.urlList].sort(), [...locs].sort());
 });
 
 test('export dates are stable, local links render safely and invalid dates fail', (t) => {

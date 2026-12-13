@@ -452,8 +452,25 @@ function renderGuidesSitemap(articles) {
 }
 
 function renderRobots() {
+  // AI search and answer-retrieval crawlers are named explicitly so a future
+  // restrictive `*` rule cannot silently drop Kairogu from ChatGPT, Claude or
+  // Perplexity answers. A named group replaces `*` for that bot, so it must keep
+  // its own `Allow: /`.
+  const aiSearchUserAgents = [
+    'OAI-SearchBot',
+    'ChatGPT-User',
+    'Claude-SearchBot',
+    'Claude-User',
+    'PerplexityBot',
+    'Perplexity-User',
+  ];
+  const aiGroup = aiSearchUserAgents.map((agent) => `User-agent: ${agent}`).join('\n');
   return `User-agent: *
 Allow: /
+
+${aiGroup}
+Allow: /
+
 Sitemap: ${baseUrl}/sitemap.xml
 Sitemap: ${baseUrl}/guides/sitemap.xml
 `;

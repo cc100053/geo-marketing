@@ -5,6 +5,7 @@ import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { buildMarkdown } from './build_markdown.mjs';
 
 const __filename = fileURLToPath(import.meta.url);
 const projectRoot = path.resolve(path.dirname(__filename), '..');
@@ -28,6 +29,7 @@ const args = new Map(
 );
 
 const baseUrl = (args.get('base-url') || defaultBaseUrl).replace(/\/+$/, '');
+const contentSignal = 'search=yes, ai-input=yes, ai-train=yes';
 const manifestPath = args.get('manifest')
   ? path.resolve(projectRoot, args.get('manifest'))
   : defaultManifestPath;
@@ -65,6 +67,8 @@ await writeGuideFile('ja/index.html', renderGuidesIndex(articles, 'ja'));
 await writeFile(path.join(projectRoot, 'html', 'sitemap.xml'), renderSitemap(articles));
 await writeFile(path.join(outputDir, 'sitemap.xml'), renderGuidesSitemap(articles));
 await writeFile(path.join(projectRoot, 'html', 'robots.txt'), renderRobots());
+// Markdown copies for agents that send `Accept: text/markdown` (see middleware.js).
+buildMarkdown(projectRoot);
 
 console.log(`Exported ${articles.length} Kairogu guide page(s) to ${outputDir}`);
 
@@ -454,8 +458,11 @@ function renderGuidesSitemap(articles) {
 function renderRobots() {
   // AI search and answer-retrieval crawlers are named explicitly so a future
   // restrictive `*` rule cannot silently drop Kairogu from ChatGPT, Claude or
-  // Perplexity answers. A named group replaces `*` for that bot, so it must keep
-  // its own `Allow: /`.
+  // Perplexity answers. A named group replaces `*` for that bot, so it repeats
+  // every rule. Content-Signal (contentsignals.org) states the site's AI use
+  // preferences; ai-input=yes is what lets AI answers quote and cite pages.
+  // /md/ holds the Markdown copies served through content negotiation, so the
+  // raw files are kept out of crawls as duplicates.
   const aiSearchUserAgents = [
     'OAI-SearchBot',
     'ChatGPT-User',
@@ -464,12 +471,14 @@ function renderRobots() {
     'PerplexityBot',
     'Perplexity-User',
   ];
-  const aiGroup = aiSearchUserAgents.map((agent) => `User-agent: ${agent}`).join('\n');
+  const rules = `Content-Signal: ${contentSignal}
+Allow: /
+Disallow: /md/`;
   return `User-agent: *
-Allow: /
+${rules}
 
-${aiGroup}
-Allow: /
+${aiSearchUserAgents.map((agent) => `User-agent: ${agent}`).join('\n')}
+${rules}
 
 Sitemap: ${baseUrl}/sitemap.xml
 Sitemap: ${baseUrl}/guides/sitemap.xml

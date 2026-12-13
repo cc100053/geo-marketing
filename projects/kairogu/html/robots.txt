@@ -1,5 +1,7 @@
 User-agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
+Disallow: /md/
 
 User-agent: OAI-SearchBot
 User-agent: ChatGPT-User
@@ -7,7 +9,9 @@ User-agent: Claude-SearchBot
 User-agent: Claude-User
 User-agent: PerplexityBot
 User-agent: Perplexity-User
+Content-Signal: search=yes, ai-input=yes, ai-train=yes
 Allow: /
+Disallow: /md/
 
 Sitemap: https://www.kairogu.men/sitemap.xml
 Sitemap: https://www.kairogu.men/guides/sitemap.xml

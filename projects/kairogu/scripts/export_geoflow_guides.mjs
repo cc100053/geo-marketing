@@ -159,6 +159,7 @@ function loadLocalArticle(entry, index) {
     manifestKey: manifestKey(entry, index),
     title: entry.title || parsed.data.title,
     description: entry.description || parsed.data.description,
+    summary: parsed.data.summary,
     keyword: entry.keyword || parsed.data.keyword,
     content: parsed.body,
     slug: entry.slug || parsed.data.slug,
@@ -265,7 +266,7 @@ function renderArticlePage(article) {
             <nav class="crumbs" aria-label="パンくずリスト"><a href="/">ホーム</a><span aria-hidden="true">›</span><a href="/guides/">ガイド</a></nav>
             <span class="chip">${escapeHtml(guideCategory(article.slug))}</span>
             <h1>${escapeHtml(article.title)}</h1>
-            <p class="article-summary">${escapeHtml(article.description)}</p>
+            <p class="article-summary">${escapeHtml(article.summary || article.description)}</p>
             <div class="article-meta"><img src="/icon.png" alt="" width="28" height="28"><span>カイログ編集部</span><span>更新日 <time datetime="${escapeHtml(article.updatedAt)}">${formatDate(article.updatedAt)}</time></span></div>
           </div>
         </header>
@@ -318,12 +319,11 @@ function renderWidget(article) {
         .unit-calc-note { margin-bottom: 0; font-size: 0.9rem; }
         @media (max-width: 560px) { .unit-calc-rows { grid-template-columns: 1fr; } }
       </style>
-      <h2 id="unit-calc-title">100gあたりの価格を計算する</h2>
-      <p>税込価格と内容量を入力すると、100gあたりの価格を計算します。mlで入力すると100mlあたりになります。2商品を比べるときは、同じ単位と税込条件にそろえてください。</p>
+      <h2 id="unit-calc-title">100gあたりの値段を計算</h2>
       <div class="unit-calc-rows">${row('a', '商品A', ['例：300', '例：300'])}${row('b', '商品B（比べるとき）', ['例：400', '例：500'])}
       </div>
       <p class="unit-calc-result" role="status"></p>
-      <p class="unit-calc-note">入力した数値はこのページ内で計算するだけで、送信・保存されません。計算機が動かない場合は「税込価格 ÷ 内容量 × 100」で計算できます。</p>
+      <p class="unit-calc-note">mlで入力すると100mlあたりの値段になります。2商品を比べるときは、同じ単位と税込条件にそろえてください。入力した数値はこのページ内で計算するだけで、送信・保存されません。計算機が動かない場合は「税込価格 ÷ 内容量 × 100」で計算できます。</p>
       <noscript><p class="unit-calc-note">この計算機はJavaScriptが有効なときに動きます。</p></noscript>
       <script>
         (function () {

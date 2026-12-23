@@ -30,9 +30,9 @@ START HERE
 
 読む →](https://www.kairogu.men/guides/ja/receipt-vs-price-recording.html) [くらべる
 
-### 100gあたり価格の計算方法。容量違いをカイログで比べる
+### 100グラムあたりの値段 計算機｜2商品の単価を比較
 
-100gあたり価格は税込価格÷重量g×100で計算します。このページの計算機で2商品を比べられます。300g・300円と500g・400円の例、gとmlの違い、カイログの価格比較も説明します。
+値段と内容量（g・ml）を入力するだけで、100グラム（100g）あたりの値段を自動計算。2商品のどちらが安いかも比べられます。無料・登録不要。
 
 読む →](https://www.kairogu.men/guides/ja/unit-price-comparison.html)
 

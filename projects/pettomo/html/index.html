@@ -7,19 +7,12 @@
     <title>PetTomo - 共享虛擬寵物 App 官方網站</title>
     <meta name="description" content="PetTomo 是用照片餵食、共享房間和日常互動來一起照顧虛擬寵物的 App。官方網站整理下載、指南、支援、條款和多語內容入口。">
     <link rel="icon" type="image/png" href="assets/PetTomo_appicon.png">
-    <script>
-        (function () {
-            if (window.location.search.includes('noredirect')) return;
-            const lang = (navigator.language || navigator.userLanguage || '').toLowerCase();
-            if (lang.startsWith('ja')) {
-                window.location.href = 'index_ja.html';
-            } else if (lang.startsWith('ko')) {
-                window.location.href = 'index_ko.html';
-            } else if (lang.startsWith('en')) {
-                window.location.href = 'index_en.html';
-            }
-        })();
-    </script>
+    <link rel="canonical" href="https://pet-app-702be.web.app/">
+    <link rel="alternate" hreflang="en" href="https://pet-app-702be.web.app/index_en.html">
+    <link rel="alternate" hreflang="zh-Hant" href="https://pet-app-702be.web.app/">
+    <link rel="alternate" hreflang="ja" href="https://pet-app-702be.web.app/index_ja.html">
+    <link rel="alternate" hreflang="ko" href="https://pet-app-702be.web.app/index_ko.html">
+    <link rel="alternate" hreflang="x-default" href="https://pet-app-702be.web.app/index_en.html">
     <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="assets/official-home.css">
     <style>
@@ -30,7 +23,7 @@
 <body>
     <main class="site">
         <nav class="nav" aria-label="主要導覽">
-            <a class="brand" href="index.html?noredirect">
+            <a class="brand" href="/">
                 <img src="assets/PetTomo_appicon.png" alt="">
                 <span>PetTomo</span>
             </a>
@@ -96,10 +89,10 @@
             </div>
 
             <div class="language-switcher" aria-label="語言切換">
-                <a class="pill active" href="index.html?noredirect">繁體中文</a>
-                <a class="pill" href="index_en.html?noredirect">English</a>
-                <a class="pill" href="index_ja.html?noredirect">日本語</a>
-                <a class="pill" href="index_ko.html?noredirect">한국어</a>
+                <a class="pill active" href="/">繁體中文</a>
+                <a class="pill" href="index_en.html">English</a>
+                <a class="pill" href="index_ja.html">日本語</a>
+                <a class="pill" href="index_ko.html">한국어</a>
             </div>
         </section>
 
@@ -193,7 +186,7 @@
                 </div>
                 <div>
                     <strong>Sitemap</strong>
-                    <a href="index.html?noredirect">Home</a>
+                    <a href="/">Home</a>
                     <a href="guides/">Guides</a>
                     <a href="sitemap.xml">XML Sitemap</a>
                 </div>
@@ -215,6 +208,38 @@
             </div>
         </footer>
     </main>
+    <div class="language-suggestion" id="language-suggestion" hidden>
+        <a class="button"></a>
+        <button type="button">×</button>
+    </div>
+    <script>
+        // Suggests a language instead of redirecting, so visitors and search engines both get this page.
+        (function () {
+            const options = {
+                ja: ['index_ja.html', '日本語で見る', '閉じる'],
+                ko: ['index_ko.html', '한국어로 보기', '닫기'],
+                en: ['index_en.html', 'View in English', 'Close'],
+            };
+            const lang = (navigator.language || '').toLowerCase().split('-')[0];
+            const option = options[lang];
+            const key = 'pettomo-language-suggestion-closed';
+            let closed = false;
+            try { closed = localStorage.getItem(key) === '1'; } catch (error) { /* Storage can be blocked. */ }
+            if (!option || closed) return;
+            const bar = document.getElementById('language-suggestion');
+            const link = bar.querySelector('a');
+            const close = bar.querySelector('button');
+            bar.lang = lang;
+            link.href = option[0];
+            link.textContent = option[1];
+            close.setAttribute('aria-label', option[2]);
+            close.addEventListener('click', function () {
+                bar.hidden = true;
+                try { localStorage.setItem(key, '1'); } catch (error) { /* Storage can be blocked. */ }
+            });
+            bar.hidden = false;
+        })();
+    </script>
 </body>
 
 </html>

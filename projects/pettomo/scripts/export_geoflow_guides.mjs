@@ -573,10 +573,8 @@ function renderSitemap(articles) {
     ['terms_of_use.html', 'yearly'],
     ['guides/', 'weekly'],
     ...Array.from(languageGroups(articles).keys()).map((language) => [`guides/${language}/`, 'weekly']),
-    ...articles.flatMap((article) => [
-      [`guides/${article.outputPath}`, 'weekly'],
-      ...article.legacyPaths.map((legacyPath) => [`guides/${legacyPath}`, 'weekly']),
-    ]),
+    // Legacy paths point to these pages with a canonical tag, so sitemaps leave them out.
+    ...articles.map((article) => [`guides/${article.outputPath}`, 'weekly']),
   ];
 
   const urls = staticPages
@@ -600,10 +598,8 @@ function renderGuidesSitemap(articles) {
   const guidePages = [
     ['guides/', 'weekly'],
     ...Array.from(languageGroups(articles).keys()).map((language) => [`guides/${language}/`, 'weekly']),
-    ...articles.flatMap((article) => [
-      [`guides/${article.outputPath}`, 'weekly'],
-      ...article.legacyPaths.map((legacyPath) => [`guides/${legacyPath}`, 'weekly']),
-    ]),
+    // Legacy paths point to these pages with a canonical tag, so sitemaps leave them out.
+    ...articles.map((article) => [`guides/${article.outputPath}`, 'weekly']),
   ];
 
   return renderUrlset(guidePages);

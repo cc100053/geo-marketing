@@ -2,111 +2,379 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>PetTomo Invite</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>PetTomo</title>
   <meta name="robots" content="noindex">
+  <link rel="icon" type="image/png" href="/assets/PetTomo_appicon.png">
   <style>
+    /* Colours follow the app's AppTheme tokens. */
     :root {
       color-scheme: light;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: #fff7ea;
-      color: #211812;
+      --paper: #fbf6ea;
+      --ink: #5a4636;
+      --text: #2f2a23;
+      --text-soft: #6b6057;
+      --leaf-deep: #2f7650;
+      --leaf-shadow: #1e5237;
+      --leaf-strong: #47a26e;
+      --leaf-pale: #e6f3ea;
+      --kinako: #f3ddaa;
+      --soft-line: #eadbc3;
+      font-family: system-ui, -apple-system, "Hiragino Sans", "PingFang TC", "Apple SD Gothic Neo", sans-serif;
+      background: var(--paper);
+      color: var(--text);
     }
+    :lang(zh-Hant) { font-family: system-ui, "PingFang TC", sans-serif; }
+    :lang(zh-Hans) { font-family: system-ui, "PingFang SC", sans-serif; }
+    :lang(ja) { word-break: auto-phrase; }
+    :lang(ko) { word-break: keep-all; }
+    * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
-      min-height: 100vh;
       margin: 0;
+      min-height: 100svh;
       display: grid;
-      place-items: center;
-      background:
-        radial-gradient(circle at top, rgba(255, 214, 0, 0.24), transparent 34rem),
-        linear-gradient(180deg, #ffffff 0%, #fff7ea 100%);
+      justify-items: center;
+      align-content: center;
+      padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+      line-height: 1.5;
     }
     main {
-      width: min(88vw, 26rem);
-      padding: 1.5rem;
-      border: 3px solid #111;
-      border-radius: 20px;
-      background: rgba(255, 255, 255, 0.94);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.14);
+      width: 100%;
+      max-width: 23rem;
       text-align: center;
     }
-    img {
-      width: 5rem;
-      height: 5rem;
-      border-radius: 20px;
-      border: 2px solid #111;
+    h1, .code, .button { font-family: ui-rounded, "Hiragino Maru Gothic ProN", system-ui, sans-serif; }
+    .photo {
+      width: 10rem;
+      margin: 0 auto 1.4rem;
+      padding: 0.6rem 0.6rem 1.5rem;
+      background: #fff;
+      border: 2.5px solid var(--ink);
+      border-radius: 10px;
+      box-shadow: 0 6px 0 var(--soft-line);
+      transform: rotate(-2deg);
     }
+    .photo div {
+      height: 7.75rem;
+      display: grid;
+      place-items: center;
+      background: var(--kinako);
+      border-radius: 4px;
+    }
+    .photo img { max-width: 80%; max-height: 6.4rem; }
     h1 {
-      margin: 1rem 0 0.5rem;
-      font-size: 1.5rem;
-      line-height: 1.15;
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+      line-height: 1.25;
+      text-wrap: balance;
     }
-    p {
-      margin: 0.5rem 0;
-      line-height: 1.5;
-      font-weight: 650;
-      color: rgba(33, 24, 18, 0.78);
+    p { margin: 0.5rem 0 0; color: var(--text-soft); text-wrap: balance; white-space: pre-line; }
+    .code-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-top: 1.35rem;
+      padding: 0.6rem 0.6rem 0.6rem 1rem;
+      background: var(--leaf-pale);
+      border: 2px solid var(--leaf-strong);
+      border-radius: 16px;
+      text-align: left;
     }
+    .code-label { display: block; font-size: 0.8rem; color: var(--text-soft); }
     .code {
-      display: inline-block;
-      margin: 0.75rem 0 1rem;
-      padding: 0.55rem 0.9rem;
-      border: 2px solid #111;
+      display: block;
+      font-size: 1.6rem;
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: 0.12em;
+      color: var(--leaf-deep);
+      -webkit-user-select: all;
+      user-select: all;
+    }
+    button, select { font: inherit; color: inherit; }
+    .copy {
+      min-width: 5.5rem;
+      min-height: 2.75rem;
+      padding: 0 0.9rem;
+      border: 2px solid var(--ink);
       border-radius: 12px;
       background: #fff;
-      font-weight: 900;
-      letter-spacing: 0.16em;
+      font-weight: 700;
+      cursor: pointer;
     }
-    a {
-      display: inline-flex;
-      justify-content: center;
+    ol {
+      margin: 1.25rem 0;
+      padding: 0;
+      list-style: none;
+      counter-reset: step;
+      text-align: left;
+    }
+    li {
+      counter-increment: step;
+      display: grid;
+      grid-template-columns: 1.75rem 1fr;
+      gap: 0.7rem;
+    }
+    li + li { margin-top: 0.6rem; }
+    li::before {
+      content: counter(step);
+      display: grid;
+      place-items: center;
+      height: 1.75rem;
+      border-radius: 50%;
+      background: var(--kinako);
+      font-weight: 700;
+      line-height: 1;
+    }
+    li span { padding-top: 0.1rem; white-space: pre-line; }
+    #join { margin-top: 1.25rem; }
+    .button {
+      display: flex;
       align-items: center;
-      min-height: 2.9rem;
-      padding: 0 1rem;
-      border: 2px solid #111;
-      border-radius: 14px;
-      background: #ffd600;
-      color: #111;
-      box-shadow: 0 4px 0 rgba(0, 0, 0, 0.18);
-      font-weight: 900;
+      justify-content: center;
+      min-height: 3.4rem;
+      padding: 0.5rem 1rem;
+      border: 2.5px solid var(--ink);
+      border-radius: 16px;
+      background: var(--leaf-deep);
+      box-shadow: 0 4px 0 var(--leaf-shadow);
+      color: #fff;
+      font-size: 1.08rem;
+      font-weight: 700;
       text-decoration: none;
     }
+    .button:active { transform: translateY(4px); box-shadow: none; }
+    .open {
+      display: inline-flex;
+      align-items: center;
+      min-height: 2.75rem;
+      margin-top: 0.75rem;
+      color: var(--leaf-deep);
+      font-weight: 700;
+      text-underline-offset: 0.2em;
+    }
+    .expiry { margin-top: 0.4rem; font-size: 0.875rem; }
+    .iphone-only {
+      margin-top: 1.25rem;
+      padding: 0.9rem 1rem;
+      border: 2px solid var(--soft-line);
+      border-radius: 16px;
+      background: #fff;
+      color: var(--text);
+    }
+    .language {
+      margin-top: 1.25rem;
+      min-height: 2.75rem;
+      padding: 0 0.75rem;
+      border: 0;
+      background: transparent;
+      color: var(--text-soft);
+      font-size: 1rem;
+      text-align: center;
+    }
+    :focus-visible { outline: 3px solid var(--leaf-strong); outline-offset: 3px; }
   </style>
 </head>
 <body>
   <main>
-    <img src="/assets/PetTomo_appicon.png" alt="PetTomo">
-    <h1>Join me in PetTomo</h1>
-    <p>Opening your shared pet room...</p>
-    <div class="code" id="invite-code">------</div>
-    <p>If PetTomo does not open, install it from the App Store and tap this invite again.</p>
-    <a id="store-link" href="https://apps.apple.com/app/id6757725650">Open App Store</a>
+    <div class="photo"><div><img src="/assets/invite_cat.webp" alt="" width="320" height="320"></div></div>
+    <h1 data-text="title">You've been invited to raise a pet</h1>
+    <p data-text="intro">Feed it photos of your day and raise it with your friend.</p>
+
+    <div class="code-row" id="code-row" hidden>
+      <div>
+        <span class="code-label" data-text="codeLabel">Invite code</span>
+        <strong class="code" id="code"></strong>
+      </div>
+      <button class="copy" id="copy" type="button" data-text="copy" aria-live="polite">Copy</button>
+    </div>
+
+    <div id="join">
+      <ol id="steps" hidden>
+        <li><span data-text="step1">Get PetTomo from the App Store.</span></li>
+        <li><span data-text="step2">Open it, tap “I was invited” and paste the code.</span></li>
+      </ol>
+      <a class="button" id="get" href="https://apps.apple.com/app/id6757725650" data-text="getPlain">Get PetTomo</a>
+      <a class="open" id="open" href="com.cc100053.pet://invite" data-text="open" hidden>I already have PetTomo</a>
+    </div>
+    <p class="iphone-only" id="iphone-only" data-text="iphoneOnly" hidden></p>
+    <p class="expiry" id="expiry" data-text="expiry" hidden></p>
+
+    <select class="language" id="language" aria-label="Language">
+      <option value="zh-Hant">繁體中文</option>
+      <option value="zh-Hans">简体中文</option>
+      <option value="ja">日本語</option>
+      <option value="ko">한국어</option>
+      <option value="en">English</option>
+    </select>
   </main>
   <script>
+    // step2 quotes the welcome button (onboardingWelcomeInvited in the app's
+    // lib/l10n). Change both together.
+    const COPY = {
+      en: {
+        title: "You've been invited to raise a pet",
+        intro: 'Feed it photos of your day and raise it with your friend.',
+        codeLabel: 'Invite code',
+        copy: 'Copy',
+        copied: 'Copied',
+        step1: 'Get PetTomo from the App Store.',
+        step2: 'Open it, tap “I was invited” and paste the code.',
+        get: 'Copy code and get PetTomo',
+        getPlain: 'Get PetTomo',
+        open: 'I already have PetTomo',
+        expiry: 'Codes stop working after 24 hours. If yours has expired, ask your friend for a new one.',
+        iphoneOnly: 'PetTomo is only on iPhone. Open this link on an iPhone to join.',
+        brokenTitle: 'This invite link is incomplete',
+        brokenIntro: 'Ask your friend to send the invite again.',
+      },
+      'zh-Hant': {
+        title: '你收到了一起養寵物的邀請',
+        intro: '用每天的照片餵牠，和朋友一起把牠養大。',
+        codeLabel: '邀請碼',
+        copy: '複製',
+        copied: '已複製',
+        step1: '從 App Store 下載 PetTomo。',
+        step2: '打開 App，點「我收到了邀請」，\n再貼上邀請碼。',
+        get: '複製邀請碼並下載',
+        getPlain: '下載 PetTomo',
+        open: '我已經有 PetTomo',
+        expiry: '邀請碼 24 小時後失效。\n過期的話，請朋友再傳一個新的給你。',
+        iphoneOnly: 'PetTomo 只支援 iPhone。\n請用 iPhone 打開這個連結。',
+        brokenTitle: '這個邀請連結不完整',
+        brokenIntro: '請朋友再傳一次邀請給你。',
+      },
+      'zh-Hans': {
+        title: '你收到了一起养宠物的邀请',
+        intro: '用每天的照片喂它，和朋友一起把它养大。',
+        codeLabel: '邀请码',
+        copy: '复制',
+        copied: '已复制',
+        step1: '从 App Store 下载 PetTomo。',
+        step2: '打开 App，点“我收到了邀请”，\n再粘贴邀请码。',
+        get: '复制邀请码并下载',
+        getPlain: '下载 PetTomo',
+        open: '我已经有 PetTomo',
+        expiry: '邀请码 24 小时后失效。\n过期的话，请朋友再发一个新的给你。',
+        iphoneOnly: 'PetTomo 只支持 iPhone。\n请用 iPhone 打开这个链接。',
+        brokenTitle: '这个邀请链接不完整',
+        brokenIntro: '请朋友再发一次邀请给你。',
+      },
+      ja: {
+        title: 'ペットの飼い主に招待されました',
+        intro: '毎日の写真をごはんにして、\n友だちといっしょに育てよう。',
+        codeLabel: '招待コード',
+        copy: 'コピー',
+        copied: 'コピー済み',
+        step1: 'App StoreでPetTomoをダウンロードします。',
+        step2: 'アプリで「招待された」をタップし、\nコードを貼り付けます。',
+        get: 'コードをコピーしてダウンロード',
+        getPlain: 'PetTomoをダウンロード',
+        open: 'PetTomoをもう持っている',
+        expiry: 'コードは24時間で無効になります。\n期限切れの場合は、友だちに再送を頼んでね。',
+        iphoneOnly: 'PetTomoはiPhone専用です。iPhoneでこのリンクを開いてください。',
+        brokenTitle: '招待リンクが不完全です',
+        brokenIntro: '友だちに招待をもう一度送ってもらってください。',
+      },
+      ko: {
+        title: '펫을 함께 키우자는 초대를 받았어요',
+        intro: '하루의 사진을 먹이로 주며 친구와 함께 키워요.',
+        codeLabel: '초대 코드',
+        copy: '복사',
+        copied: '복사됨',
+        step1: 'App Store에서 PetTomo를 받으세요.',
+        step2: '앱을 열고 ‘초대받았어요’를 누른 다음 코드를 붙여 넣으세요.',
+        get: '코드 복사하고 앱 받기',
+        getPlain: 'PetTomo 받기',
+        open: '이미 PetTomo가 있어요',
+        expiry: '초대 코드는 24시간이 지나면 만료돼요. 만료됐다면 친구에게 새 코드를 보내 달라고 하세요.',
+        iphoneOnly: 'PetTomo는 iPhone 전용이에요. iPhone에서 이 링크를 열어 주세요.',
+        brokenTitle: '초대 링크가 완전하지 않아요',
+        brokenIntro: '친구에게 초대를 다시 보내 달라고 하세요.',
+      },
+    };
+
+    const $ = (id) => document.getElementById(id);
     const params = new URLSearchParams(window.location.search);
-    const rawCode = (
-      params.get('invite_code') ||
-      params.get('code') ||
-      ''
-    ).trim().toUpperCase();
+    const rawCode = (params.get('invite_code') || params.get('code') || '').trim().toUpperCase();
     const code = /^[A-Z0-9]{6}$/.test(rawCode) ? rawCode : '';
-    const storeUrl = 'https://apps.apple.com/app/id6757725650';
-    const customUrl = code
-      ? `com.cc100053.pet://invite?invite_code=${encodeURIComponent(code)}`
-      : 'com.cc100053.pet://invite';
 
-    document.getElementById('invite-code').textContent = code || '------';
-    document.getElementById('store-link').href = storeUrl;
-
-    if (code) {
-      const startedAt = Date.now();
-      window.location.href = customUrl;
-      window.setTimeout(() => {
-        if (Date.now() - startedAt < 2600 && !document.hidden) {
-          window.location.href = storeUrl;
-        }
-      }, 1800);
+    function matchLanguage(tag) {
+      const value = (tag || '').toLowerCase();
+      if (/^zh\b/.test(value)) {
+        return /hant|tw|hk|mo/.test(value) ? 'zh-Hant' : 'zh-Hans';
+      }
+      return ['ja', 'ko', 'en'].find((lang) => value.split('-')[0] === lang);
     }
+
+    let copy = COPY.en;
+    let copiedTimer;
+
+    function showLanguage(lang) {
+      copy = { ...COPY[lang] };
+      if (code) {
+        copy.getPlain = copy.get;
+      } else {
+        copy.title = copy.brokenTitle;
+        copy.intro = copy.brokenIntro;
+      }
+      document.documentElement.lang = lang;
+      document.title = `${copy.title} | PetTomo`;
+      $('language').value = lang;
+      clearTimeout(copiedTimer);
+      for (const element of document.querySelectorAll('[data-text]')) {
+        element.textContent = copy[element.dataset.text];
+      }
+    }
+
+    // Synchronous, so it still counts as part of the tap when the same tap
+    // leaves for the App Store. In-app browsers often lack navigator.clipboard.
+    function copyCode() {
+      const field = document.createElement('textarea');
+      field.value = code;
+      field.readOnly = true;
+      field.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
+      document.body.append(field);
+      field.select();
+      field.setSelectionRange(0, code.length);
+      let copied = false;
+      try {
+        copied = document.execCommand('copy');
+      } catch (_) {
+        // The code stays on screen to copy by hand.
+      }
+      field.remove();
+      if (!copied) {
+        return;
+      }
+      $('copy').textContent = copy.copied;
+      clearTimeout(copiedTimer);
+      copiedTimer = setTimeout(() => { $('copy').textContent = copy.copy; }, 2500);
+    }
+
+    // iPadOS reports itself as a Mac, but with a touch screen.
+    const agent = navigator.userAgent;
+    const cannotInstall = /Android|Windows|Linux|CrOS/.test(agent) ||
+      (/Macintosh/.test(agent) && navigator.maxTouchPoints < 2);
+
+    $('join').hidden = cannotInstall;
+    $('iphone-only').hidden = !cannotInstall;
+    if (code) {
+      $('code').textContent = code;
+      $('open').href = `com.cc100053.pet://invite?invite_code=${code}`;
+      for (const id of ['code-row', 'steps', 'open', 'expiry']) {
+        $(id).hidden = false;
+      }
+      $('copy').addEventListener('click', copyCode);
+      $('get').addEventListener('click', copyCode);
+    }
+
+    $('language').addEventListener('change', (event) => showLanguage(event.target.value));
+    const wanted = [params.get('lang'), ...(navigator.languages || [navigator.language])];
+    showLanguage(wanted.map(matchLanguage).find(Boolean) || 'en');
   </script>
 </body>
 </html>

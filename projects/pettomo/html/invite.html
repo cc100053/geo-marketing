@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>PetTomo</title>
+  <meta name="referrer" content="no-referrer">
   <meta name="robots" content="noindex">
   <link rel="icon" type="image/png" href="/assets/PetTomo_appicon.png">
   <style>
@@ -34,6 +35,7 @@
       margin: 0;
       min-height: 100svh;
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       justify-items: center;
       align-content: center;
       padding: max(1.5rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
@@ -73,6 +75,7 @@
     p { margin: 0.5rem 0 0; color: var(--text-soft); text-wrap: balance; white-space: pre-line; }
     .code-row {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 0.75rem;
@@ -105,31 +108,6 @@
       font-weight: 700;
       cursor: pointer;
     }
-    ol {
-      margin: 1.25rem 0;
-      padding: 0;
-      list-style: none;
-      counter-reset: step;
-      text-align: left;
-    }
-    li {
-      counter-increment: step;
-      display: grid;
-      grid-template-columns: 1.75rem 1fr;
-      gap: 0.7rem;
-    }
-    li + li { margin-top: 0.6rem; }
-    li::before {
-      content: counter(step);
-      display: grid;
-      place-items: center;
-      height: 1.75rem;
-      border-radius: 50%;
-      background: var(--kinako);
-      font-weight: 700;
-      line-height: 1;
-    }
-    li span { padding-top: 0.1rem; white-space: pre-line; }
     #join { margin-top: 1.25rem; }
     .button {
       display: flex;
@@ -175,6 +153,18 @@
       font-size: 1rem;
       text-align: center;
     }
+    #feedback { font-weight: 600; color: var(--leaf-deep); }
+    #feedback:empty { margin: 0; }
+    #feedback.manual { color: #913e1c; }
+    @media (max-height: 740px) {
+      body { padding-block: max(1rem, env(safe-area-inset-top)) max(1rem, env(safe-area-inset-bottom)); }
+      .photo { width: 6rem; padding: .3rem .3rem .7rem; margin-bottom: .8rem; }
+      .photo div { height: 4.5rem; }
+      .photo img { width: 4rem; height: 4rem; }
+      h1 { font-size: 1.3rem; }
+      #join, .code-row { margin-block: .75rem; }
+      .open { margin-top: .4rem; }
+    }
     :focus-visible { outline: 3px solid var(--leaf-strong); outline-offset: 3px; }
   </style>
 </head>
@@ -192,13 +182,12 @@
       <button class="copy" id="copy" type="button" data-text="copy" aria-live="polite">Copy</button>
     </div>
 
+    <p id="feedback" role="status"></p>
+
     <div id="join">
-      <ol id="steps" hidden>
-        <li><span data-text="step1">Get PetTomo from the App Store.</span></li>
-        <li><span data-text="step2">Open it, tap “I was invited” and paste the code.</span></li>
-      </ol>
       <a class="button" id="get" href="https://apps.apple.com/app/id6757725650" data-text="getPlain">Get PetTomo</a>
-      <a class="open" id="open" href="com.cc100053.pet://invite" data-text="open" hidden>I already have PetTomo</a>
+      <a class="open" id="open" href="com.cc100053.pet://invite" data-text="open" hidden>Already installed? Open PetTomo</a>
+      <p id="steps" data-text="steps" hidden></p>
     </div>
     <p class="iphone-only" id="iphone-only" data-text="iphoneOnly" hidden></p>
     <p class="expiry" id="expiry" data-text="expiry" hidden></p>
@@ -212,7 +201,7 @@
     </select>
   </main>
   <script>
-    // step2 quotes the welcome button (onboardingWelcomeInvited in the app's
+    // steps quotes the welcome button (onboardingWelcomeInvited in the app's
     // lib/l10n). Change both together.
     const COPY = {
       en: {
@@ -221,14 +210,14 @@
         codeLabel: 'Invite code',
         copy: 'Copy',
         copied: 'Copied',
-        step1: 'Get PetTomo from the App Store.',
-        step2: 'Open it, tap “I was invited” and paste the code.',
+        steps: 'After installing, tap “I was invited” and paste the code, or reopen the original invite link.',
+        manual: 'Couldn’t copy. Press and hold the code to copy it, or write it down before downloading.',
         get: 'Copy code and get PetTomo',
         getPlain: 'Get PetTomo',
-        open: 'I already have PetTomo',
+        open: 'Already installed? Open PetTomo',
         expiry: 'Codes stop working after 24 hours. If yours has expired, ask your friend for a new one.',
         iphoneOnly: 'PetTomo is only on iPhone. Open this link on an iPhone to join.',
-        brokenTitle: 'This invite link is incomplete',
+        brokenTitle: 'Missing or malformed invite code',
         brokenIntro: 'Ask your friend to send the invite again.',
       },
       'zh-Hant': {
@@ -237,14 +226,14 @@
         codeLabel: '邀請碼',
         copy: '複製',
         copied: '已複製',
-        step1: '從 App Store 下載 PetTomo。',
-        step2: '打開 App，點「我收到了邀請」，\n再貼上邀請碼。',
-        get: '複製邀請碼並下載',
+        steps: '安裝後點「我收到了邀請」貼上邀請碼，或重新開啟原本的邀請連結。',
+        manual: '複製失敗。請長按邀請碼複製，或先記下邀請碼再下載。',
+        get: '複製邀請碼並下載 App',
         getPlain: '下載 PetTomo',
-        open: '我已經有 PetTomo',
+        open: '已安裝 PetTomo？開啟 App',
         expiry: '邀請碼 24 小時後失效。\n過期的話，請朋友再傳一個新的給你。',
         iphoneOnly: 'PetTomo 只支援 iPhone。\n請用 iPhone 打開這個連結。',
-        brokenTitle: '這個邀請連結不完整',
+        brokenTitle: '缺少邀請碼或格式錯誤',
         brokenIntro: '請朋友再傳一次邀請給你。',
       },
       'zh-Hans': {
@@ -253,14 +242,14 @@
         codeLabel: '邀请码',
         copy: '复制',
         copied: '已复制',
-        step1: '从 App Store 下载 PetTomo。',
-        step2: '打开 App，点“我收到了邀请”，\n再粘贴邀请码。',
-        get: '复制邀请码并下载',
+        steps: '安装后点“我收到了邀请”粘贴邀请码，或重新打开原来的邀请链接。',
+        manual: '复制失败。请长按邀请码复制，或先记下邀请码再下载。',
+        get: '复制邀请码并下载 App',
         getPlain: '下载 PetTomo',
-        open: '我已经有 PetTomo',
+        open: '已安装 PetTomo？打开 App',
         expiry: '邀请码 24 小时后失效。\n过期的话，请朋友再发一个新的给你。',
         iphoneOnly: 'PetTomo 只支持 iPhone。\n请用 iPhone 打开这个链接。',
-        brokenTitle: '这个邀请链接不完整',
+        brokenTitle: '缺少邀请码或格式错误',
         brokenIntro: '请朋友再发一次邀请给你。',
       },
       ja: {
@@ -269,14 +258,14 @@
         codeLabel: '招待コード',
         copy: 'コピー',
         copied: 'コピー済み',
-        step1: 'App StoreでPetTomoをダウンロードします。',
-        step2: 'アプリで「招待された」をタップし、\nコードを貼り付けます。',
+        steps: 'インストール後に「招待された」をタップしてコードを貼り付けるか、元の招待リンクをもう一度開いてください。',
+        manual: 'コピーできませんでした。コードを長押ししてコピーするか、メモしてからダウンロードしてください。',
         get: 'コードをコピーしてダウンロード',
         getPlain: 'PetTomoをダウンロード',
-        open: 'PetTomoをもう持っている',
+        open: 'インストール済み？PetTomoを開く',
         expiry: 'コードは24時間で無効になります。\n期限切れの場合は、友だちに再送を頼んでね。',
         iphoneOnly: 'PetTomoはiPhone専用です。iPhoneでこのリンクを開いてください。',
-        brokenTitle: '招待リンクが不完全です',
+        brokenTitle: '招待コードがないか、形式が正しくありません',
         brokenIntro: '友だちに招待をもう一度送ってもらってください。',
       },
       ko: {
@@ -285,22 +274,24 @@
         codeLabel: '초대 코드',
         copy: '복사',
         copied: '복사됨',
-        step1: 'App Store에서 PetTomo를 받으세요.',
-        step2: '앱을 열고 ‘초대받았어요’를 누른 다음 코드를 붙여 넣으세요.',
+        steps: '설치 후 ‘초대받았어요’를 누르고 코드를 붙여 넣거나 처음 받은 초대 링크를 다시 열어 주세요.',
+        manual: '복사하지 못했어요. 코드를 길게 눌러 복사하거나 적어 둔 뒤 다운로드하세요.',
         get: '코드 복사하고 앱 받기',
         getPlain: 'PetTomo 받기',
-        open: '이미 PetTomo가 있어요',
+        open: '이미 설치했나요? PetTomo 열기',
         expiry: '초대 코드는 24시간이 지나면 만료돼요. 만료됐다면 친구에게 새 코드를 보내 달라고 하세요.',
         iphoneOnly: 'PetTomo는 iPhone 전용이에요. iPhone에서 이 링크를 열어 주세요.',
-        brokenTitle: '초대 링크가 완전하지 않아요',
+        brokenTitle: '초대 코드가 없거나 형식이 잘못됐어요',
         brokenIntro: '친구에게 초대를 다시 보내 달라고 하세요.',
       },
     };
 
     const $ = (id) => document.getElementById(id);
     const params = new URLSearchParams(window.location.search);
-    const rawCode = (params.get('invite_code') || params.get('code') || '').trim().toUpperCase();
-    const code = /^[A-Z0-9]{6}$/.test(rawCode) ? rawCode : '';
+    // Match the app’s paste parser. Never guess between multiple rooms.
+    const codes = [...params.getAll('invite_code'), ...params.getAll('code')];
+    const rawCode = codes.length === 1 ? codes[0].trim() : '';
+    const code = /^[A-Za-z0-9]{6}$/.test(rawCode) ? rawCode.toUpperCase() : '';
 
     function matchLanguage(tag) {
       const value = (tag || '').toLowerCase();
@@ -311,48 +302,78 @@
     }
 
     let copy = COPY.en;
-    let copiedTimer;
+    let feedback = '';
+    let copying = false;
+    let storeRequested = false;
+
+    function renderFeedback() {
+      $('feedback').textContent = copy[feedback] || '';
+      $('feedback').classList.toggle('manual', feedback === 'manual');
+      $('get').textContent = code && !feedback ? copy.get : copy.getPlain;
+    }
 
     function showLanguage(lang) {
       copy = { ...COPY[lang] };
-      if (code) {
-        copy.getPlain = copy.get;
-      } else {
+      if (!code) {
         copy.title = copy.brokenTitle;
         copy.intro = copy.brokenIntro;
       }
       document.documentElement.lang = lang;
       document.title = `${copy.title} | PetTomo`;
       $('language').value = lang;
-      clearTimeout(copiedTimer);
       for (const element of document.querySelectorAll('[data-text]')) {
         element.textContent = copy[element.dataset.text];
       }
+      renderFeedback();
     }
 
-    // Synchronous, so it still counts as part of the tap when the same tap
-    // leaves for the App Store. In-app browsers often lack navigator.clipboard.
-    function copyCode() {
-      const field = document.createElement('textarea');
-      field.value = code;
-      field.readOnly = true;
-      field.style.cssText = 'position:fixed;top:0;opacity:0;font-size:16px';
-      document.body.append(field);
-      field.select();
-      field.setSelectionRange(0, code.length);
-      let copied = false;
+    async function writeCode() {
+      if (navigator.clipboard?.writeText) {
+        // Some embedded browsers leave the permission request pending.
+        let timer;
+        try {
+          return await Promise.race([
+            navigator.clipboard.writeText(code).then(() => true),
+            new Promise(resolve => { timer = setTimeout(() => resolve(false), 3000); }),
+          ]);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      // Legacy webviews only. Never retry a denied permission via execCommand.
+      const selection = window.getSelection();
+      const range = document.createRange();
+      range.selectNodeContents($('code'));
+      selection.removeAllRanges();
+      selection.addRange(range);
       try {
-        copied = document.execCommand('copy');
-      } catch (_) {
-        // The code stays on screen to copy by hand.
+        return document.execCommand('copy');
+      } finally {
+        selection.removeAllRanges();
       }
-      field.remove();
-      if (!copied) {
-        return;
+    }
+
+    async function copyCode(event) {
+      const download = event.currentTarget === $('get');
+      // Leave a normal Store link after either outcome, including on return.
+      if (download && feedback && !copying) return;
+      event.preventDefault();
+      if (copying) return;
+      copying = true;
+      storeRequested = download;
+      $('copy').disabled = true;
+      try {
+        feedback = await writeCode() ? 'copied' : 'manual';
+      } catch {
+        feedback = 'manual';
       }
-      $('copy').textContent = copy.copied;
-      clearTimeout(copiedTimer);
-      copiedTimer = setTimeout(() => { $('copy').textContent = copy.copy; }, 2500);
+      copying = false;
+      $('copy').disabled = false;
+      renderFeedback();
+      if (storeRequested && feedback === 'copied' && !document.hidden) {
+        window.location.assign($('get').href);
+      }
     }
 
     // iPadOS reports itself as a Mac, but with a touch screen.
@@ -365,6 +386,9 @@
     if (code) {
       $('code').textContent = code;
       $('open').href = `com.cc100053.pet://invite?invite_code=${code}`;
+      // A later App tap supersedes any pending Store navigation.
+      $('open').addEventListener('click', () => { storeRequested = false; });
+      window.addEventListener('pagehide', () => { storeRequested = false; });
       for (const id of ['code-row', 'steps', 'open', 'expiry']) {
         $(id).hidden = false;
       }
